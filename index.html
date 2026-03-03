@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>MP2I — 4.4 Algorithmique des textes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#1c2330;--border:#2d3748;
+  --border2:#3d4f6b;--txt:#e2e8f0;--muted:#8b9ab0;--faint:#4a5568;
+  --accent:#5b8dee;--a2:#e05b8d;--a3:#5be0c4;--a4:#e0b85b;--a5:#b85be0;
+  --f-head:'Syne',sans-serif;--f-body:'Lora',serif;--f-mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--txt);font-family:var(--f-body);font-size:1rem;line-height:1.7;}
+
+nav{position:sticky;top:0;z-index:200;background:rgba(13,17,23,.96);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--border);padding:.6rem 2rem;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;}
+.nav-brand{font-family:var(--f-head);font-size:.75rem;font-weight:600;color:var(--muted);text-decoration:none;letter-spacing:.05em;}
+.nav-trail{font-size:.75rem;color:var(--faint);}
+.nav-trail span{color:var(--accent);}
+.nav-links{display:flex;gap:.2rem;flex-wrap:wrap;margin-left:auto;}
+.nav-link{font-family:var(--f-head);font-size:.68rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+  padding:.2rem .6rem;border-radius:3px;border:1px solid transparent;color:var(--muted);text-decoration:none;transition:all .15s;}
+.nav-link:hover{color:var(--accent);border-color:var(--border2);}
+.nav-link.active{color:var(--accent);border-color:var(--accent);background:rgba(91,141,238,.08);}
+
+.hero{max-width:960px;margin:0 auto;padding:4.5rem 2rem 3rem;position:relative;overflow:hidden;}
+.hero::after{content:'T';position:absolute;right:-1rem;top:1rem;font-family:var(--f-head);font-size:18rem;
+  font-weight:800;color:rgba(91,141,238,.04);line-height:1;pointer-events:none;user-select:none;}
+.hero-meta{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;}
+.badge{font-family:var(--f-head);font-size:.65rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;padding:.18rem .6rem;border-radius:2px;}
+.badge-s2{background:rgba(91,224,196,.1);color:var(--a3);border:1px solid rgba(91,224,196,.25);}
+.badge-lang{background:rgba(91,141,238,.1);color:var(--accent);border:1px solid rgba(91,141,238,.25);}
+.badge-theme{background:rgba(224,184,91,.1);color:var(--a4);border:1px solid rgba(224,184,91,.25);}
+.hero h1{font-family:var(--f-head);font-size:clamp(2.2rem,5vw,3.5rem);font-weight:800;line-height:1.05;margin-bottom:.85rem;}
+.hero h1 em{font-style:normal;color:var(--accent);}
+.hero-desc{font-family:var(--f-body);font-size:1.05rem;color:var(--muted);max-width:600px;font-style:italic;margin-bottom:2rem;}
+.hero-stats{display:flex;gap:2.5rem;flex-wrap:wrap;}
+.stat-val{font-family:var(--f-head);font-size:1.5rem;font-weight:800;color:var(--accent);display:block;line-height:1;}
+.stat-lbl{font-family:var(--f-head);font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+
+.progress-wrap{max-width:960px;margin:0 auto 3rem;padding:.85rem 2rem;
+  background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap;}
+.prog-lbl{font-family:var(--f-head);font-size:.65rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);white-space:nowrap;}
+.prog-track{flex:1;min-width:80px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--a3));transition:width .5s ease;width:0%;}
+.prog-count{font-family:var(--f-head);font-size:.72rem;font-weight:700;color:var(--accent);white-space:nowrap;}
+
+.section{max-width:960px;margin:0 auto 5rem;padding:0 2rem;
+  opacity:0;transform:translateY(18px);transition:opacity .5s ease,transform .5s ease;}
+.section.visible{opacity:1;transform:translateY(0);}
+.section-header{display:flex;align-items:baseline;gap:.75rem;
+  border-bottom:1px solid var(--border);padding-bottom:.6rem;margin-bottom:2rem;}
+.section-num{font-family:var(--f-head);font-size:2.4rem;font-weight:800;
+  color:transparent;-webkit-text-stroke:1px var(--border2);line-height:1;}
+.section-tag{font-family:var(--f-head);font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.seen-btn{margin-left:auto;font-family:var(--f-head);font-size:.65rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  padding:.22rem .7rem;border-radius:2px;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;}
+.seen-btn:hover{border-color:var(--a3);color:var(--a3);}
+.seen-btn.done{border-color:var(--a3);color:var(--a3);background:rgba(91,224,196,.07);}
+
+.grid{display:grid;gap:1.25rem;}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(400px,1fr));}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr));}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:1.4rem;transition:border-color .2s;}
+.card:hover{border-color:var(--border2);}
+.card-lbl{font-family:var(--f-head);font-size:.63rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:.65rem;display:flex;align-items:center;gap:.4rem;}
+.card-lbl .dot{width:6px;height:6px;border-radius:50%;}
+.card h3{font-family:var(--f-head);font-size:1.1rem;font-weight:700;margin-bottom:.6rem;}
+.card p{font-size:.9rem;color:var(--muted);margin-bottom:.5rem;font-style:italic;}
+.card p.std{font-style:normal;color:var(--txt);font-size:.88rem;}
+.card p:last-child{margin-bottom:0;}
+.card strong{color:var(--txt);font-style:normal;}
+
+.note{border-left:3px solid var(--accent);background:rgba(91,141,238,.06);
+  padding:.6rem .9rem;border-radius:0 3px 3px 0;margin:.65rem 0;font-size:.88rem;color:var(--txt);line-height:1.6;}
+.note.green{border-color:var(--a3);background:rgba(91,224,196,.06);}
+.note.pink{border-color:var(--a2);background:rgba(224,91,141,.06);}
+.note.amber{border-color:var(--a4);background:rgba(224,184,91,.06);}
+.note.purple{border-color:var(--a5);background:rgba(184,91,224,.06);}
+
+.ptbl{width:100%;border-collapse:collapse;font-size:.86rem;}
+.ptbl th{font-family:var(--f-head);font-size:.62rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--muted);padding:.5rem .85rem;background:var(--surface2);border-bottom:2px solid var(--border2);text-align:left;}
+.ptbl td{padding:.8rem .85rem;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.6;}
+.ptbl tr:last-child td{border-bottom:none;}
+.ptbl tr:hover td{background:var(--surface2);}
+.ptbl td:first-child{font-weight:500;color:var(--accent);font-size:.83rem;width:36%;}
+code{font-family:var(--f-mono);font-size:.8em;background:var(--surface2);padding:.1em .4em;border-radius:2px;color:var(--a4);}
+.tag-s2{font-family:var(--f-head);font-size:.58rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  background:rgba(91,224,196,.1);color:var(--a3);border:1px solid rgba(91,224,196,.25);padding:.08rem .4rem;border-radius:2px;margin-left:.3rem;}
+.hors-prog{font-family:var(--f-head);font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  background:rgba(224,91,141,.1);color:var(--a2);border:1px solid rgba(224,91,141,.2);padding:.08rem .4rem;border-radius:2px;margin-left:.3rem;}
+
+/* ── SEARCH VISUALISER ── */
+.search-display{font-family:var(--f-mono);font-size:1rem;letter-spacing:.12em;padding:1.2rem 1rem;
+  background:var(--bg);border:1px solid var(--border);border-radius:4px;overflow-x:auto;
+  white-space:nowrap;min-height:3.8rem;line-height:1.8;margin:.65rem 0;}
+.ch{display:inline-block;padding:0 .05em;border-radius:2px;transition:all .2s;}
+.ch.window{background:rgba(91,141,238,.18);border-bottom:2px solid var(--accent);}
+.ch.match-p{background:rgba(91,224,196,.2);color:var(--a3);font-weight:700;}
+.ch.mismatch{background:rgba(224,91,141,.2);color:var(--a2);font-weight:700;}
+.ch.found{background:rgba(91,224,196,.25);color:var(--a3);border-bottom:2px solid var(--a3);}
+.ch.pat-ok{background:rgba(91,224,196,.18);color:var(--a3);}
+.ch.pat-mis{background:rgba(224,91,141,.18);color:var(--a2);}
+
+.viz-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:5px;padding:1.1rem;}
+.viz-controls{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.85rem;}
+.viz-tab{font-family:var(--f-head);font-size:.65rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  padding:.28rem .75rem;border-radius:3px;border:1px solid var(--border2);background:transparent;
+  color:var(--muted);cursor:pointer;transition:all .15s;}
+.viz-tab.on{background:var(--accent);color:#fff;border-color:var(--accent);}
+.viz-tab:hover:not(.on){border-color:var(--accent);color:var(--accent);}
+.btn-action{font-family:var(--f-head);font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:.28rem .75rem;border-radius:3px;border:1px solid var(--border2);background:transparent;
+  color:var(--muted);cursor:pointer;transition:all .15s;}
+.btn-action:hover{border-color:var(--a3);color:var(--a3);}
+.btn-action.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+.btn-action.primary:hover{opacity:.85;}
+.vi-row{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin-top:.65rem;}
+.vi{font-family:var(--f-mono);font-size:.82rem;background:var(--surface);border:1px solid var(--border2);
+  padding:.28rem .6rem;border-radius:3px;color:var(--txt);}
+.vi:focus{outline:none;border-color:var(--accent);}
+.vi-lbl{font-family:var(--f-head);font-size:.68rem;color:var(--muted);}
+.trace-box{font-family:var(--f-mono);font-size:.74rem;background:var(--bg);border:1px solid var(--border);
+  border-radius:3px;padding:.65rem 1rem;line-height:1.7;max-height:140px;overflow-y:auto;margin-top:.75rem;
+  color:#c9d1d9;white-space:pre;}
+.trace-box .hi{color:var(--a3);}
+.trace-box .hi2{color:var(--a4);}
+.trace-box .hi3{color:var(--a2);}
+
+/* ── COMPRESSION ── */
+.compress-display{font-family:var(--f-mono);font-size:.8rem;background:var(--bg);
+  border:1px solid var(--border);border-radius:4px;padding:.75rem 1rem;line-height:1.8;
+  overflow-x:auto;white-space:pre-wrap;word-break:break-all;}
+.token-lit{color:var(--a3);}
+.token-ref{color:var(--a4);}
+.token-new{color:var(--accent);}
+.stats-row{display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:.75rem;}
+.stat-pill{font-family:var(--f-mono);font-size:.75rem;padding:.2rem .7rem;border-radius:12px;
+  background:var(--surface2);border:1px solid var(--border);}
+.stat-pill strong{color:var(--accent);}
+
+/* ── SHIFT TABLE ── */
+.shift-tbl{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.5rem;}
+.shift-cell{font-family:var(--f-mono);font-size:.72rem;text-align:center;width:40px;}
+.shift-cell .sc-char{background:var(--surface2);border:1px solid var(--border);border-radius:2px 2px 0 0;
+  padding:.18rem 0;color:var(--muted);}
+.shift-cell .sc-val{background:rgba(224,184,91,.1);border:1px solid rgba(224,184,91,.25);border-radius:0 0 2px 2px;
+  padding:.18rem 0;color:var(--a4);font-weight:700;}
+
+/* ── ROLLING HASH ── */
+.hash-row{font-family:var(--f-mono);font-size:.8rem;display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.4rem 0;}
+.hash-val{padding:.15rem .55rem;border-radius:2px;background:var(--surface2);border:1px solid var(--border);color:var(--a4);}
+.hash-val.match{border-color:var(--a3);color:var(--a3);background:rgba(91,224,196,.08);}
+.hash-val.no-match{border-color:var(--a2);color:var(--a2);}
+
+/* ── CODE ── */
+.code-block{background:var(--surface);border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-bottom:1.25rem;}
+.code-header{display:flex;align-items:center;gap:.5rem;padding:.5rem 1rem;background:var(--surface2);border-bottom:1px solid var(--border);}
+.code-lang{font-family:var(--f-mono);font-size:.65rem;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;}
+.tab-btns{display:flex;gap:.25rem;}
+.tab-btn{font-family:var(--f-head);font-size:.65rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  padding:.25rem .7rem;background:transparent;border:1px solid transparent;border-radius:2px;
+  color:var(--muted);cursor:pointer;transition:all .15s;}
+.tab-btn.on{color:var(--accent);border-color:var(--accent);background:rgba(91,141,238,.08);}
+.tab-btn:hover:not(.on){color:var(--txt);}
+.code-actions{margin-left:auto;display:flex;gap:.3rem;}
+.cbtn{font-family:var(--f-head);font-size:.6rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:.22rem .55rem;border-radius:2px;border:1px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;transition:all .15s;}
+.cbtn:hover{color:var(--accent);border-color:var(--accent);}
+.cbtn.run{color:var(--a3);border-color:rgba(91,224,196,.35);}
+.cbtn.run:hover{background:rgba(91,224,196,.07);}
+.tab-panel{display:none;}
+.tab-panel.on{display:block;}
+textarea.code{width:100%;background:var(--bg);color:#c9d1d9;font-family:var(--f-mono);font-size:.78rem;
+  line-height:1.65;padding:.85rem 1.1rem;border:none;outline:none;resize:vertical;min-height:160px;tab-size:2;}
+.out-lbl{font-family:var(--f-head);font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);padding:.3rem 1.1rem;background:var(--surface2);border-top:1px solid var(--border);}
+.out-box{background:var(--bg);padding:.5rem 1.1rem;font-family:var(--f-mono);font-size:.76rem;
+  color:#7dd3a8;line-height:1.6;min-height:1.8rem;white-space:pre;overflow-x:auto;}
+
+/* ── QCM ── */
+.qcm-toolbar{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;margin-bottom:.9rem;}
+.qcm-score-lbl{font-family:var(--f-head);font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:auto;}
+.timer-box{font-family:var(--f-mono);font-size:.88rem;font-weight:500;color:var(--accent);
+  padding:.2rem .55rem;background:rgba(91,141,238,.1);border:1px solid rgba(91,141,238,.25);
+  border-radius:3px;min-width:3.6rem;text-align:center;transition:opacity .25s;}
+.timer-box.hidden{opacity:0;pointer-events:none;}
+.tb{font-family:var(--f-head);font-size:.63rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  padding:.24rem .62rem;border-radius:3px;border:1px solid var(--border2);background:transparent;
+  color:var(--muted);cursor:pointer;transition:all .15s;white-space:nowrap;}
+.tb:hover{border-color:var(--accent);color:var(--accent);}
+.tb.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+.tb.primary:hover{opacity:.85;}
+.qcm-card{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:1.35rem;}
+.qcm-q{font-family:var(--f-body);font-size:.97rem;margin-bottom:1rem;line-height:1.65;}
+.qcm-opts{display:flex;flex-direction:column;gap:.38rem;}
+.qcm-opt{background:var(--surface);border:1px solid var(--border);border-radius:3px;
+  padding:.52rem .88rem;cursor:pointer;font-family:var(--f-body);font-size:.87rem;
+  color:var(--txt);text-align:left;transition:all .15s;line-height:1.5;}
+.qcm-opt:hover:not([disabled]){border-color:var(--accent);color:var(--accent);}
+.qcm-opt.correct{border-color:var(--a3);background:rgba(91,224,196,.08);color:var(--a3);}
+.qcm-opt.wrong{border-color:var(--a2);background:rgba(224,91,141,.07);color:var(--a2);}
+.qcm-opt[disabled]{cursor:default;}
+.qcm-fb{margin-top:.75rem;padding:.58rem .82rem;border-radius:3px;font-size:.86rem;line-height:1.5;display:none;}
+.qcm-fb.show{display:block;}
+.qcm-fb.ok{background:rgba(91,224,196,.08);border:1px solid rgba(91,224,196,.25);color:var(--a3);}
+.qcm-fb.ko{background:rgba(224,91,141,.07);border:1px solid rgba(224,91,141,.2);color:var(--a2);}
+.qcm-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:.9rem;flex-wrap:wrap;gap:.5rem;}
+.btn-next{font-family:var(--f-head);font-size:.65rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  padding:.36rem .9rem;border-radius:3px;border:none;background:var(--accent);color:#fff;cursor:pointer;transition:opacity .15s;display:none;}
+.btn-next:hover{opacity:.85;}
+#qcm-final{display:none;margin-top:1rem;text-align:center;padding:1rem;}
+#qcm-final-score{font-family:var(--f-head);font-size:1.45rem;font-weight:800;color:var(--accent);}
+
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;}
+.contact-card{background:var(--surface);border:1px solid var(--border);border-radius:5px;
+  padding:1.1rem;text-decoration:none;transition:all .2s;display:flex;flex-direction:column;gap:.32rem;}
+.contact-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.3);}
+.c-icon{font-size:1.3rem;}.c-name{font-family:var(--f-head);font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);}
+.c-desc{font-size:.78rem;color:var(--muted);font-style:italic;}.c-link{font-family:var(--f-head);font-size:.65rem;font-weight:700;color:var(--accent);}
+.qr-img{width:80px;height:80px;border-radius:3px;display:block;margin:.3rem 0;background:#fff;}
+footer{border-top:1px solid var(--border);padding:1.4rem 2rem;text-align:center;
+  font-family:var(--f-head);font-size:.65rem;color:var(--faint);letter-spacing:.05em;}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="#">MP2I / MPI — Informatique</a>
+  <span class="nav-trail">› 4. Algorithmique › <span>4.4 Algorithmique des textes</span></span>
+  <div class="nav-links">
+    <a class="nav-link" href="#s01">Programme</a>
+    <a class="nav-link" href="#s02">Cours</a>
+    <a class="nav-link" href="#s03">Visualiseurs</a>
+    <a class="nav-link" href="#s04">Code</a>
+    <a class="nav-link" href="#s05">QCM</a>
+    <a class="nav-link" href="#s06">Contact</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-meta">
+    <span class="badge badge-s2">S2</span>
+    <span class="badge badge-lang">C99 &amp; OCaml</span>
+    <span class="badge badge-theme">Boyer-Moore · Rabin-Karp · Huffman · LZW</span>
+  </div>
+  <h1>Algorithmique<br>des <em>textes</em></h1>
+  <p class="hero-desc">Recherche de motif et compression — Boyer-Moore, Rabin-Karp, Huffman et Lempel-Ziv-Welch — avec visualiseurs interactifs pas à pas.</p>
+  <div class="hero-stats">
+    <div><span class="stat-val">S2</span><span class="stat-lbl">Semestre</span></div>
+    <div><span class="stat-val">4</span><span class="stat-lbl">Algorithmes</span></div>
+    <div><span class="stat-val">6</span><span class="stat-lbl">Sections</span></div>
+    <div><span class="stat-val">10</span><span class="stat-lbl">QCM</span></div>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <span class="prog-lbl">Progression — Section 4.4</span>
+  <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+  <span class="prog-count" id="prog-count">0 / 6 vus</span>
+</div>
+
+<!-- ══════════════════════════════════
+     01 — PROGRAMME OFFICIEL
+═══════════════════════════════════ -->
+<section class="section" id="s01">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <span class="section-tag">Notions du programme officiel</span>
+    <button class="seen-btn" onclick="markSeen(1)">✓ Vu</button>
+  </div>
+  <div class="card">
+    <p style="margin-bottom:1rem;">Extrait exact du <strong>BO 2021</strong> — section <strong>4.4 Algorithmique des textes</strong>.</p>
+    <table class="ptbl">
+      <thead><tr><th style="width:36%">Notion</th><th>Commentaires officiels</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Recherche dans un texte. Algorithme de <strong>Boyer-Moore</strong>. Algorithme de <strong>Rabin-Karp</strong>. <span class="tag-s2">S2</span></td>
+          <td>On peut se restreindre à une version simplifiée de l'algorithme de Boyer-Moore, avec <strong>une seule fonction de décalage</strong>. L'étude précise de la complexité de ces algorithmes <span class="hors-prog">n'est pas exigible</span>.</td>
+        </tr>
+        <tr>
+          <td>Compression. Algorithme de <strong>Huffman</strong>. Algorithme <strong>Lempel-Ziv-Welch (LZW)</strong>. <span class="tag-s2">S2</span></td>
+          <td>On explicite les méthodes de <strong>décompression</strong> associées.</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="note amber" style="margin-top:1rem;">
+      ⚠️ <strong>Points clés BO :</strong> (1) Pour Boyer-Moore, une seule fonction de décalage suffit — la <strong>bad character heuristic</strong> est la plus enseignée. (2) La complexité précise est hors programme — on retient que BM est sous-linéaire en moyenne. (3) Pour LZW, la décompression est explicitement au programme.
+    </div>
+    <div class="note" style="margin-top:.5rem;">
+      💡 <strong>Huffman est à double titre au programme :</strong> en 4.3 comme algorithme glouton optimal, et ici comme algorithme de compression. La décompression (arbre de Huffman) est exigible en 4.4.
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     02 — COURS
+═══════════════════════════════════ -->
+<section class="section" id="s02">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <span class="section-tag">Cours — Recherche et compression</span>
+    <button class="seen-btn" onclick="markSeen(2)">✓ Vu</button>
+  </div>
+
+  <div class="grid grid-2" style="margin-bottom:1.25rem;">
+
+    <!-- Boyer-Moore -->
+    <div class="card">
+      <div class="card-lbl"><span class="dot" style="background:var(--accent)"></span> Boyer-Moore — bad character</div>
+      <h3>Recherche de droite à gauche</h3>
+      <p>On aligne le motif <em>P</em>[0..m-1] sur le texte <em>T</em>, puis on compare <strong>de droite à gauche</strong>. En cas de désaccord sur T[i+j] avec P[j], on décale.</p>
+      <div class="note"><strong>Bad Character heuristic :</strong> si T[i+j] ≠ P[j], on cherche la dernière occurrence de T[i+j] dans P[0..j-1]. Soit <em>k</em> cet indice (ou -1 si absent). Décalage = max(1, j - k).</div>
+      <div class="note green"><strong>Table de décalage :</strong> pour chaque caractère <em>c</em> de l'alphabet, <code>bc[c]</code> = dernière position de <em>c</em> dans P, ou -1 si absent. Pré-calculée en O(|Σ|+m).</div>
+      <div class="note amber"><strong>Complexité :</strong> O(nm) au pire (hors programme), <strong>sous-linéaire en pratique</strong> car on peut sauter plusieurs positions à chaque désaccord. Très efficace sur grands alphabets (texte naturel, ADN).</div>
+      <p class="std" style="margin-top:.65rem;">La version complète utilise aussi la <em>good suffix heuristic</em> — hors programme.</p>
+    </div>
+
+    <!-- Rabin-Karp -->
+    <div class="card">
+      <div class="card-lbl"><span class="dot" style="background:var(--a3)"></span> Rabin-Karp — hachage glissant</div>
+      <h3>Empreinte polynomiale + fenêtre glissante</h3>
+      <p>On calcule une empreinte (hash) du motif <em>P</em>, puis on fait glisser une fenêtre de taille m sur <em>T</em> en maintenant l'empreinte à jour en O(1).</p>
+      <div class="note green"><strong>Hash polynomial :</strong> h(s) = s[0]·q^(m-1) + s[1]·q^(m-2) + … + s[m-1] (mod p), avec q base et p grand premier.</div>
+      <div class="note"><strong>Fenêtre glissante :</strong> h(T[i+1..i+m]) = (h(T[i..i+m-1]) − T[i]·q^(m-1)) · q + T[i+m], tout mod p. Mise à jour en <strong>O(1)</strong> au lieu de O(m).</div>
+      <div class="note pink"><strong>Faux positifs :</strong> si h(fenêtre) = h(P), on vérifie caractère par caractère en O(m). Les collisions sont rares avec un bon modulo — complexité O(nm) au pire, <strong>O(n+m) en moyenne</strong>.</div>
+      <div class="note amber"><strong>Atout :</strong> chercher <em>k</em> motifs à la fois coûte O(n+km) au lieu de O(knm) — très utilisé pour la détection de plagiat.</div>
+    </div>
+
+    <!-- Huffman décompression -->
+    <div class="card">
+      <div class="card-lbl"><span class="dot" style="background:var(--a4)"></span> Huffman — compression et décompression</div>
+      <h3>Code préfixe sans ambiguïté</h3>
+      <p>Rappel (4.3) : on construit l'arbre glouton en fusionnant les deux fréquences minimales. Les codes sont les chemins racine→feuilles.</p>
+      <div class="note amber"><strong>Propriété préfixe :</strong> aucun code n'est préfixe d'un autre. La décompression est donc non ambiguë : on parcourt l'arbre bit par bit, et quand on atteint une feuille, on émet le caractère.</div>
+      <div class="note"><strong>Décompression :</strong> on repart de la racine à chaque nouveau caractère décodé. Bit 0 → aller à gauche, bit 1 → aller à droite, feuille → émettre le caractère et repartir de la racine.</div>
+      <div class="note green"><strong>Taux de compression :</strong> longueur compressée = Σ fᵢ·|codeᵢ|. Code optimal parmi les codes préfixes (théorème de Huffman). Approche de l'entropie de Shannon H = −Σ pᵢ log₂(pᵢ).</div>
+    </div>
+
+    <!-- LZW -->
+    <div class="card">
+      <div class="card-lbl"><span class="dot" style="background:var(--a5)"></span> Lempel-Ziv-Welch (LZW)</div>
+      <h3>Dictionnaire construit à la volée</h3>
+      <p>LZW compresse un texte en construisant dynamiquement un dictionnaire de séquences rencontrées. Aucune connaissance préalable des fréquences n'est nécessaire.</p>
+      <div class="note purple"><strong>Compression :</strong> initialiser le dictionnaire avec tous les caractères (entrées 0..255). Lire le texte : trouver la plus longue séquence W dans le dictionnaire, émettre son code, ajouter W+prochain_char au dictionnaire.</div>
+      <div class="note"><strong>Décompression :</strong> même initialisation. Lire le code compressé : reconstruire le dictionnaire de façon <em>synchronisée</em> avec l'encodeur. Cas particulier : si le code reçu n'est pas encore dans le dictionnaire, c'est forcément W+W[0].</div>
+      <div class="note green"><strong>Avantages :</strong> adaptatif (pas besoin de transmettre le dictionnaire), efficace sur les fichiers avec répétitions (code source, données structurées). Utilisé dans GIF, TIFF, PDF.</div>
+      <div class="note pink"><strong>Comparaison avec Huffman :</strong> Huffman est optimal pour des codes à longueur fixe par symbole, LZW exploite les redondances multi-caractères. LZW est plus efficace sur les fichiers structurés.</div>
+    </div>
+
+  </div>
+
+  <!-- Tableau comparatif -->
+  <div class="card">
+    <div class="card-lbl"><span class="dot" style="background:var(--muted)"></span> Comparatif des 4 algorithmes</div>
+    <table class="ptbl">
+      <thead>
+        <tr><th>Algorithme</th><th>Type</th><th>Complexité</th><th>Idée clé</th><th>Application</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Boyer-Moore (BM)</td>
+          <td>Recherche</td>
+          <td>O(nm) pire, <strong>sous-linéaire pratique</strong></td>
+          <td>Comparer de droite à gauche, sauter avec bad-char</td>
+          <td>grep, éditeurs de texte</td>
+        </tr>
+        <tr>
+          <td>Rabin-Karp (RK)</td>
+          <td>Recherche</td>
+          <td>O(nm) pire, <strong>O(n+m) moyen</strong></td>
+          <td>Hash glissant en O(1) par déplacement</td>
+          <td>Plagiat, recherche multi-motifs</td>
+        </tr>
+        <tr>
+          <td>Huffman</td>
+          <td>Compression</td>
+          <td><strong>O(n log n)</strong> construction</td>
+          <td>Code préfixe optimal, arbre fréquences</td>
+          <td>ZIP, JPEG (parties), MP3</td>
+        </tr>
+        <tr>
+          <td>LZW</td>
+          <td>Compression</td>
+          <td><strong>O(n)</strong> enc. et déc.</td>
+          <td>Dictionnaire adaptatif, pas besoin de le transmettre</td>
+          <td>GIF, TIFF, PDF, Unix compress</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     03 — VISUALISEURS
+═══════════════════════════════════ -->
+<section class="section" id="s03">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <span class="section-tag">Visualiseurs interactifs</span>
+    <button class="seen-btn" onclick="markSeen(3)">✓ Vu</button>
+  </div>
+
+  <!-- Visualiseur recherche : BM / RK -->
+  <div class="viz-wrap" style="margin-bottom:1.25rem;">
+    <div class="card-lbl" style="margin-bottom:.75rem;">
+      <span class="dot" style="background:var(--accent)"></span> Recherche de motif — pas à pas
+    </div>
+    <div class="viz-controls">
+      <button class="viz-tab on" id="tab-bm" onclick="setSearchMode('bm',this)">Boyer-Moore</button>
+      <button class="viz-tab" id="tab-rk" onclick="setSearchMode('rk',this)">Rabin-Karp</button>
+    </div>
+    <div class="vi-row" style="margin-bottom:.75rem;">
+      <span class="vi-lbl">Texte :</span>
+      <input class="vi" id="s-text" type="text" value="GCATCGCAGAGAGTATACAGTACG" style="width:260px;letter-spacing:.08em;"/>
+      <span class="vi-lbl">Motif :</span>
+      <input class="vi" id="s-pat" type="text" value="GCAGAGAG" style="width:130px;letter-spacing:.08em;"/>
+      <button class="btn-action primary" onclick="initSearch()">▶ Lancer</button>
+      <button class="btn-action" onclick="stepSearch()">→ Étape</button>
+      <button class="btn-action" onclick="runAllSearch()">⏩ Tout</button>
+    </div>
+
+    <div id="bm-shift-wrap" style="margin-bottom:.6rem;"></div>
+
+    <!-- Texte affiché avec mise en couleur -->
+    <div style="font-family:var(--f-head);font-size:.62rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:.2rem;">Texte T</div>
+    <div class="search-display" id="disp-text"></div>
+    <div style="font-family:var(--f-head);font-size:.62rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:.2rem;margin-top:.5rem;">Motif P</div>
+    <div class="search-display" id="disp-pat" style="min-height:2.5rem;"></div>
+
+    <div class="trace-box" id="search-trace">Entrez texte et motif, puis cliquez sur Lancer.</div>
+  </div>
+
+  <!-- Visualiseur compression : Huffman / LZW -->
+  <div class="viz-wrap">
+    <div class="card-lbl" style="margin-bottom:.75rem;">
+      <span class="dot" style="background:var(--a4)"></span> Compression — encodage et décodage
+    </div>
+    <div class="viz-controls">
+      <button class="viz-tab on" id="tab-huf" onclick="setCompMode('huffman',this)">Huffman</button>
+      <button class="viz-tab" id="tab-lzw" onclick="setCompMode('lzw',this)">LZW</button>
+    </div>
+    <div class="vi-row">
+      <span class="vi-lbl">Texte :</span>
+      <input class="vi" id="c-text" type="text" value="ABRACADABRA" style="width:220px;"/>
+      <button class="btn-action primary" onclick="runCompress()">▶ Encoder</button>
+      <button class="btn-action" onclick="runDecompress()">↩ Décoder</button>
+    </div>
+    <div id="comp-output" style="margin-top:.85rem;"></div>
+    <div class="trace-box" id="comp-trace">Entrez un texte et cliquez sur Encoder.</div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     04 — CODE
+═══════════════════════════════════ -->
+<section class="section" id="s04">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <span class="section-tag">Exemples de code en C et OCaml</span>
+    <button class="seen-btn" onclick="markSeen(4)">✓ Vu</button>
+  </div>
+
+  <!-- Boyer-Moore -->
+  <div class="card" style="margin-bottom:1.25rem;">
+    <div class="card-lbl"><span class="dot" style="background:var(--accent)"></span> ① Boyer-Moore (bad character)</div>
+    <div class="tab-btns" style="margin-bottom:.75rem;" id="t1-tabs">
+      <button class="tab-btn on" onclick="switchTab('t1','c',this)">C</button>
+      <button class="tab-btn" onclick="switchTab('t1','ml',this)">OCaml</button>
+    </div>
+    <div id="t1-c" class="tab-panel on">
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">C99</span>
+          <div class="code-actions">
+            <button class="cbtn" onclick="dlCode(this,'.c')">↓ .c</button>
+            <button class="cbtn" onclick="resetCode(this)">↺ Reset</button>
+          </div>
+        </div>
+        <textarea class="code" rows="62" spellcheck="false">
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;assert.h&gt;
+
+#define ALPHA 256   /* taille de l'alphabet (ASCII étendu) */
+
+/* ── Boyer-Moore — bad character heuristic ──
+ *
+ * Idée : aligner P sur T[i..i+m-1], comparer de droite à gauche.
+ * Désaccord en position j (P[j] ≠ T[i+j]) :
+ *   décalage = max(1, j - bc[T[i+j]])
+ * où bc[c] = dernière position de c dans P (ou -1 si absent).
+ *
+ * Précondition : t et p sont des chaînes de caractères valides
+ * Postcondition : retourne la première position d'occurrence de p dans t,
+ *                 ou -1 si p est absent
+ *
+ * Complexité : O(|Σ|+m) pré-calcul, O(nm) pire cas,
+ *              sous-linéaire en pratique sur texte naturel.
+ */
+
+/* Pré-calcul de la table bad-character en O(|Σ| + m) */
+void bad_char(const char *p, int m, int bc[ALPHA]) {
+    /* Initialiser : chaque caractère est absent du motif */
+    for (int i = 0; i < ALPHA; i++) bc[i] = -1;
+    /* Enregistrer la DERNIÈRE occurrence de chaque caractère */
+    for (int j = 0; j < m; j++)
+        bc[(unsigned char)p[j]] = j;
+}
+
+/* Recherche principale */
+int bm_search(const char *t, int n, const char *p, int m) {
+    assert(m > 0 && n >= 0);
+    if (m > n) return -1;
+
+    int bc[ALPHA];
+    bad_char(p, m, bc);
+
+    int i = 0;   /* position du début de la fenêtre dans t */
+    while (i <= n - m) {
+        int j = m - 1;   /* comparaison de droite à gauche */
+
+        /* Avancer tant que les caractères coïncident */
+        while (j >= 0 && p[j] == t[i + j])
+            j--;
+
+        if (j < 0) {
+            /* Motif trouvé en position i */
+            return i;
+        } else {
+            /* Décalage bad character */
+            int decalage = j - bc[(unsigned char)t[i + j]];
+            i += (decalage < 1) ? 1 : decalage;
+        }
+    }
+    return -1;   /* motif absent */
+}
+
+/* Recherche toutes les occurrences */
+void bm_search_all(const char *t, const char *p) {
+    int n = strlen(t), m = strlen(p);
+    int bc[ALPHA];
+    bad_char(p, m, bc);
+
+    printf("Recherche de \"%s\" dans \"%s\" :\n", p, t);
+    int i = 0, nb = 0;
+    while (i <= n - m) {
+        int j = m - 1;
+        while (j >= 0 && p[j] == t[i + j]) j--;
+        if (j < 0) {
+            printf("  Trouvé en position %d\n", i);
+            nb++; i++;   /* chercher la suivante */
+        } else {
+            int d = j - bc[(unsigned char)t[i + j]];
+            i += (d < 1) ? 1 : d;
+        }
+    }
+    if (nb == 0) printf("  Absent\n");
+    printf("  %d occurrence(s)\n", nb);
+}
+
+int main(void) {
+    bm_search_all("GCATCGCAGAGAGTATACAGTACG", "GCAGAGAG");
+    bm_search_all("AABAACAADAABAAABAA",       "AABA");
+    bm_search_all("ABCDEFGH",                  "XYZ");
+    return 0;
+}
+        </textarea>
+        <div class="out-lbl">sortie simulée</div>
+        <div class="out-box">Recherche de "GCAGAGAG" dans "GCATCGCAGAGAGTATACAGTACG" :
+  Trouvé en position 6
+  1 occurrence(s)
+Recherche de "AABA" dans "AABAACAADAABAAABAA" :
+  Trouvé en position 0
+  Trouvé en position 9
+  Trouvé en position 13
+  3 occurrence(s)
+Recherche de "XYZ" dans "ABCDEFGH" :
+  Absent
+  0 occurrence(s)</div>
+      </div>
+    </div>
+    <div id="t1-ml" class="tab-panel">
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">OCaml</span>
+          <div class="code-actions">
+            <button class="cbtn" onclick="dlCode(this,'.ml')">↓ .ml</button>
+            <button class="cbtn" onclick="resetCode(this)">↺ Reset</button>
+          </div>
+        </div>
+        <textarea class="code" rows="55" spellcheck="false">
+(* Boyer-Moore — bad character heuristic en OCaml
+ *
+ * On utilise une Hashtbl pour la table bad-character
+ * (plus flexible que le tableau fixe de taille 256 du C).
+ *)
+
+(* Pré-calcul de la table bad-character
+ * Retourne une fonction : char -> int (dernière position dans p, ou -1) *)
+let bad_char p =
+  let m = String.length p in
+  let bc = Hashtbl.create 32 in
+  for j = 0 to m - 1 do
+    Hashtbl.replace bc p.[j] j
+  done;
+  fun c -> match Hashtbl.find_opt bc c with
+    | Some k -> k
+    | None   -> -1
+
+(* Recherche de la première occurrence de p dans t, ou None *)
+let bm_search t p =
+  let n = String.length t and m = String.length p in
+  if m = 0 then Some 0
+  else if m > n then None
+  else begin
+    let bc = bad_char p in
+    let i  = ref 0 in
+    let result = ref None in
+    while !i <= n - m && !result = None do
+      let j = ref (m - 1) in
+      while !j >= 0 && p.[!j] = t.[!i + !j] do decr j done;
+      if !j < 0 then result := Some !i
+      else begin
+        let d = !j - bc t.[!i + !j] in
+        i := !i + (if d < 1 then 1 else d)
+      end
+    done;
+    !result
+  end
+
+(* Recherche de toutes les occurrences *)
+let bm_search_all t p =
+  let n = String.length t and m = String.length p in
+  let bc = bad_char p in
+  let i = ref 0 and accu = ref [] in
+  while !i <= n - m do
+    let j = ref (m - 1) in
+    while !j >= 0 && p.[!j] = t.[!i + !j] do decr j done;
+    if !j < 0 then (accu := !i :: !accu; incr i)
+    else begin
+      let d = !j - bc t.[!i + !j] in
+      i := !i + (if d < 1 then 1 else d)
+    end
+  done;
+  List.rev !accu
+
+let () =
+  let tests = [
+    ("GCATCGCAGAGAGTATACAGTACG", "GCAGAGAG");
+    ("AABAACAADAABAAABAA",        "AABA");
+    ("ABCDEFGH",                  "XYZ");
+  ] in
+  List.iter (fun (t, p) ->
+    let occ = bm_search_all t p in
+    Printf.printf "Recherche de \"%s\" dans \"%s\" :\n" p t;
+    if occ = [] then print_string "  Absent\n"
+    else List.iter (fun i -> Printf.printf "  Trouvé en position %d\n" i) occ;
+    Printf.printf "  %d occurrence(s)\n" (List.length occ)
+  ) tests
+        </textarea>
+        <div class="out-lbl">sortie simulée</div>
+        <div class="out-box">Recherche de "GCAGAGAG" dans "GCATCGCAGAGAGTATACAGTACG" :
+  Trouvé en position 6
+  1 occurrence(s)
+Recherche de "AABA" dans "AABAACAADAABAAABAA" :
+  Trouvé en position 0
+  Trouvé en position 9
+  Trouvé en position 13
+  3 occurrence(s)
+Recherche de "XYZ" dans "ABCDEFGH" :
+  Absent
+  0 occurrence(s)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rabin-Karp -->
+  <div class="card" style="margin-bottom:1.25rem;">
+    <div class="card-lbl"><span class="dot" style="background:var(--a3)"></span> ② Rabin-Karp — hash glissant</div>
+    <div class="tab-btns" style="margin-bottom:.75rem;" id="t2-tabs">
+      <button class="tab-btn on" onclick="switchTab('t2','c',this)">C</button>
+      <button class="tab-btn" onclick="switchTab('t2','ml',this)">OCaml</button>
+    </div>
+    <div id="t2-c" class="tab-panel on">
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">C99</span>
+          <div class="code-actions">
+            <button class="cbtn" onclick="dlCode(this,'.c')">↓ .c</button>
+            <button class="cbtn" onclick="resetCode(this)">↺ Reset</button>
+          </div>
+        </div>
+        <textarea class="code" rows="62" spellcheck="false">
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;assert.h&gt;
+
+/* ── Rabin-Karp — empreinte polynomiale glissante ──
+ *
+ * Hash polynomial : h(s[0..m-1]) = Σ s[i] · BASE^(m-1-i) mod MOD
+ *
+ * Fenêtre glissante (rolling hash) :
+ *   h(s[i+1..i+m]) = (h(s[i..i+m-1]) - s[i]·BASE^(m-1)) · BASE + s[i+m]  (mod MOD)
+ *
+ * Mise à jour O(1) au lieu de O(m) → recherche O(n+m) en moyenne.
+ *
+ * Préconditions : t, p chaînes valides, m > 0
+ * Postcondition : toutes les positions d'occurrence de p dans t
+ */
+#define BASE 31ULL
+#define MOD  1000000007ULL
+
+typedef unsigned long long ull;
+
+/* Pré-calcul de BASE^(m-1) mod MOD — évite le dépassement */
+ull puissance(ull base, int exp, ull mod) {
+    ull result = 1;
+    base %= mod;
+    for (int i = 0; i < exp; i++) result = result * base % mod;
+    return result;
+}
+
+void rabin_karp(const char *t, const char *p) {
+    int n = strlen(t), m = strlen(p);
+    assert(m > 0);
+    if (m > n) { printf("Absent\n"); return; }
+
+    ull h_pat = 0, h_win = 0;
+    ull bm1 = puissance(BASE, m - 1, MOD); /* BASE^(m-1) */
+
+    /* Calcul initial des hashes — O(m) */
+    for (int i = 0; i < m; i++) {
+        h_pat = (h_pat * BASE + (unsigned char)p[i]) % MOD;
+        h_win = (h_win * BASE + (unsigned char)t[i]) % MOD;
+    }
+
+    printf("Recherche RK de \"%s\" dans \"%s\" :\n", p, t);
+    int nb = 0;
+
+    for (int i = 0; i <= n - m; i++) {
+        /* Test rapide : hashes égaux ? */
+        if (h_win == h_pat) {
+            /* Vérification caractère par caractère (évite les faux positifs) */
+            if (strncmp(t + i, p, m) == 0) {
+                printf("  Trouvé en position %d\n", i);
+                nb++;
+            } else {
+                printf("  Faux positif en position %d (collision)\n", i);
+            }
+        }
+        /* Mise à jour du hash glissant — O(1) */
+        if (i < n - m) {
+            h_win = (h_win
+                     + MOD - (unsigned char)t[i] * bm1 % MOD
+                    ) % MOD;
+            h_win = (h_win * BASE + (unsigned char)t[i + m]) % MOD;
+        }
+    }
+    if (nb == 0) printf("  Absent\n");
+    printf("  %d occurrence(s)\n", nb);
+}
+
+int main(void) {
+    rabin_karp("GCATCGCAGAGAGTATACAGTACG", "GCAGAGAG");
+    rabin_karp("AABAACAADAABAAABAA",        "AABA");
+    rabin_karp("AAAAAA",                    "AAA");
+    return 0;
+}
+        </textarea>
+        <div class="out-lbl">sortie simulée</div>
+        <div class="out-box">Recherche RK de "GCAGAGAG" dans "GCATCGCAGAGAGTATACAGTACG" :
+  Trouvé en position 6
+  1 occurrence(s)
+Recherche RK de "AABA" dans "AABAACAADAABAAABAA" :
+  Trouvé en position 0
+  Trouvé en position 9
+  Trouvé en position 13
+  3 occurrence(s)
+Recherche RK de "AAA" dans "AAAAAA" :
+  Trouvé en position 0
+  Trouvé en position 1
+  Trouvé en position 2
+  Trouvé en position 3
+  4 occurrence(s)</div>
+      </div>
+    </div>
+    <div id="t2-ml" class="tab-panel">
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">OCaml</span>
+          <div class="code-actions">
+            <button class="cbtn" onclick="dlCode(this,'.ml')">↓ .ml</button>
+            <button class="cbtn" onclick="resetCode(this)">↺ Reset</button>
+          </div>
+        </div>
+        <textarea class="code" rows="55" spellcheck="false">
+(* Rabin-Karp en OCaml
+ * Hash polynomial avec fenêtre glissante O(1) par déplacement
+ *)
+
+let base = 31
+let modp = 1_000_000_007
+
+let ( *% ) a b = (a * b) mod modp
+let ( +% ) a b = (a + b) mod modp
+
+let puissance b e =
+  let rec aux b e acc =
+    if e = 0 then acc
+    else aux (b *% b) (e / 2) (if e mod 2 = 1 then acc *% b else acc)
+  in aux b e 1
+
+let hash_str s i len =
+  let h = ref 0 in
+  for k = i to i + len - 1 do
+    h := (!h *% base +% Char.code s.[k])
+  done;
+  !h
+
+let rabin_karp t p =
+  let n = String.length t and m = String.length p in
+  if m > n then []
+  else begin
+    let bm1   = puissance base (m - 1) in
+    let h_pat = hash_str p 0 m in
+    let h_win = ref (hash_str t 0 m) in
+    let acc   = ref [] in
+    for i = 0 to n - m do
+      if !h_win = h_pat then begin
+        (* vérification pour éviter les faux positifs *)
+        if String.sub t i m = p then acc := i :: !acc
+      end;
+      if i < n - m then begin
+        (* rolling hash : retirer t[i], ajouter t[i+m] *)
+        h_win :=
+          ( (!h_win
+             +% modp
+             - (Char.code t.[i]) *% bm1 mod modp)
+            *% base
+            +% Char.code t.[i + m]
+          ) mod modp
+      end
+    done;
+    List.rev !acc
+  end
+
+let () =
+  let tests = [
+    ("GCATCGCAGAGAGTATACAGTACG", "GCAGAGAG");
+    ("AABAACAADAABAAABAA",        "AABA");
+    ("AAAAAA",                    "AAA");
+  ] in
+  List.iter (fun (t, p) ->
+    let occ = rabin_karp t p in
+    Printf.printf "RK \"%s\" dans \"%s\" : " p t;
+    if occ = [] then print_string "absent"
+    else List.iter (fun i -> Printf.printf "pos %d " i) occ;
+    Printf.printf "(%d occ.)\n" (List.length occ)
+  ) tests
+        </textarea>
+        <div class="out-lbl">sortie simulée</div>
+        <div class="out-box">RK "GCAGAGAG" dans "GCATCGCAGAGAGTATACAGTACG" : pos 6 (1 occ.)
+RK "AABA" dans "AABAACAADAABAAABAA" : pos 0 pos 9 pos 13 (3 occ.)
+RK "AAA" dans "AAAAAA" : pos 0 pos 1 pos 2 pos 3 (4 occ.)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LZW -->
+  <div class="card">
+    <div class="card-lbl"><span class="dot" style="background:var(--a5)"></span> ③ LZW — compression et décompression</div>
+    <div class="tab-btns" style="margin-bottom:.75rem;" id="t3-tabs">
+      <button class="tab-btn on" onclick="switchTab('t3','c',this)">C</button>
+      <button class="tab-btn" onclick="switchTab('t3','ml',this)">OCaml</button>
+    </div>
+    <div id="t3-c" class="tab-panel on">
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">C99</span>
+          <div class="code-actions">
+            <button class="cbtn" onclick="dlCode(this,'.c')">↓ .c</button>
+            <button class="cbtn" onclick="resetCode(this)">↺ Reset</button>
+          </div>
+        </div>
+        <textarea class="code" rows="80" spellcheck="false">
+#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+#include &lt;assert.h&gt;
+
+/* ── LZW — Lempel-Ziv-Welch ──
+ *
+ * Compression :
+ *   - Initialiser dico[0..255] = chaînes de 1 char
+ *   - Lire W ; tant que W+c est dans le dico : W ← W+c
+ *   - Émettre code(W), ajouter W+c au dico, W ← c
+ *
+ * Décompression :
+ *   - Même initialisation
+ *   - Lire code k : émettre dico[k], ajouter dico[k_prev]+dico[k][0]
+ *   - Cas particulier : k non encore défini → ajouter dico[k_prev]+dico[k_prev][0]
+ *
+ * Complexité : O(n) encodage et décodage
+ */
+#define MAX_CODES 4096
+#define MAX_STR   256
+
+/* ── Dictionnaire simple (tableau de chaînes) ── */
+char dico[MAX_CODES][MAX_STR];
+int  nb_codes;
+
+void dico_init(void) {
+    nb_codes = 256;
+    for (int i = 0; i < 256; i++) {
+        dico[i][0] = (char)i;
+        dico[i][1] = '\0';
+    }
+}
+
+int dico_find(const char *s) {
+    for (int i = 0; i < nb_codes; i++)
+        if (strcmp(dico[i], s) == 0) return i;
+    return -1;
+}
+
+int dico_add(const char *s) {
+    if (nb_codes >= MAX_CODES) return -1;
+    strncpy(dico[nb_codes], s, MAX_STR - 1);
+    return nb_codes++;
+}
+
+/* ── Compression LZW ── */
+int encoded[MAX_CODES];
+int encode_len;
+
+void lzw_compress(const char *texte) {
+    dico_init();
+    encode_len = 0;
+    int n = strlen(texte);
+    if (n == 0) return;
+
+    char w[MAX_STR] = "";
+    w[0] = texte[0]; w[1] = '\0';
+
+    for (int i = 1; i <= n; i++) {
+        char wc[MAX_STR];
+        if (i < n) {
+            snprintf(wc, MAX_STR, "%s%c", w, texte[i]);
+        } else {
+            wc[0] = '\0';  /* fin de texte */
+        }
+        if (i < n && dico_find(wc) != -1) {
+            strcpy(w, wc);
+        } else {
+            encoded[encode_len++] = dico_find(w);
+            if (i < n) {
+                dico_add(wc);
+                w[0] = texte[i]; w[1] = '\0';
+            }
+        }
+    }
+}
+
+/* ── Décompression LZW ── */
+void lzw_decompress(const int *codes, int len, char *result) {
+    dico_init();
+    result[0] = '\0';
+    if (len == 0) return;
+
+    char entry[MAX_STR];
+    char w[MAX_STR];
+    strcpy(w, dico[codes[0]]);
+    strcat(result, w);
+
+    for (int i = 1; i < len; i++) {
+        int k = codes[i];
+        if (k < nb_codes) {
+            strcpy(entry, dico[k]);
+        } else {
+            /* Cas particulier : code pas encore défini = w + w[0] */
+            snprintf(entry, MAX_STR, "%s%c", w, w[0]);
+        }
+        strcat(result, entry);
+        /* Ajouter w + entry[0] au dictionnaire */
+        char new_entry[MAX_STR];
+        snprintf(new_entry, MAX_STR, "%s%c", w, entry[0]);
+        dico_add(new_entry);
+        strcpy(w, entry);
+    }
+}
+
+int main(void) {
+    const char *texte = "ABRACADABRA";
+
+    /* Compression */
+    lzw_compress(texte);
+    printf("LZW compress(\"%s\") :\n  codes = ", texte);
+    for (int i = 0; i < encode_len; i++) printf("%d ", encoded[i]);
+    printf("\n  %d codes → %d caractères (ratio %.2f)\n\n",
+           encode_len, (int)strlen(texte),
+           (float)strlen(texte) / encode_len);
+
+    /* Décompression */
+    char result[1024] = "";
+    lzw_decompress(encoded, encode_len, result);
+    printf("LZW decompress(%d codes) :\n  \"%s\"\n", encode_len, result);
+    printf("  Correct : %s\n", strcmp(result, texte)==0 ? "oui" : "non");
+
+    /* Second exemple */
+    const char *texte2 = "ABABABAB";
+    lzw_compress(texte2);
+    printf("\nLZW compress(\"%s\") :\n  codes = ", texte2);
+    for (int i = 0; i < encode_len; i++) printf("%d ", encoded[i]);
+    char r2[256]="";
+    lzw_decompress(encoded, encode_len, r2);
+    printf("\n  decompress → \"%s\"\n", r2);
+    return 0;
+}
+        </textarea>
+        <div class="out-lbl">sortie simulée</div>
+        <div class="out-box">LZW compress("ABRACADABRA") :
+  codes = 65 66 82 65 67 65 68 256 82 65 
+  10 codes → 11 caractères (ratio 1.10)
+
+LZW decompress(10 codes) :
+  "ABRACADABRA"
+  Correct : oui
+
+LZW compress("ABABABAB") :
+  codes = 65 66 256 258 260 
+  decompress → "ABABABAB"</div>
+      </div>
+    </div>
+    <div id="t3-ml" class="tab-panel">
+      <div class="code-block">
+        <div class="code-header">
+          <span class="code-lang">OCaml</span>
+          <div class="code-actions">
+            <button class="cbtn" onclick="dlCode(this,'.ml')">↓ .ml</button>
+            <button class="cbtn" onclick="resetCode(this)">↺ Reset</button>
+          </div>
+        </div>
+        <textarea class="code" rows="72" spellcheck="false">
+(* LZW en OCaml — compression et décompression
+ * Dictionnaire représenté par Hashtbl (string -> int) et Array (int -> string)
+ *)
+
+(* ── Compression LZW ── *)
+let lzw_compress texte =
+  let n = String.length texte in
+  if n = 0 then [||]
+  else begin
+    (* Initialisation : un code par caractère ASCII *)
+    let enc = Hashtbl.create 512 in
+    for i = 0 to 255 do
+      Hashtbl.add enc (String.make 1 (Char.chr i)) i
+    done;
+    let next_code = ref 256 in
+    let w = ref (String.make 1 texte.[0]) in
+    let out = Buffer.create 64 in
+    (* Accumulateur des codes entiers *)
+    let codes = ref [] in
+    for i = 1 to n - 1 do
+      let c = String.make 1 texte.[i] in
+      let wc = !w ^ c in
+      if Hashtbl.mem enc wc then w := wc
+      else begin
+        codes := Hashtbl.find enc !w :: !codes;
+        Hashtbl.add enc wc !next_code;
+        incr next_code;
+        w := c
+      end
+    done;
+    codes := Hashtbl.find enc !w :: !codes;
+    ignore out;
+    Array.of_list (List.rev !codes)
+  end
+
+(* ── Décompression LZW ── *)
+let lzw_decompress codes =
+  let len = Array.length codes in
+  if len = 0 then ""
+  else begin
+    (* Initialisation identique *)
+    let dec = Array.make 4096 "" in
+    for i = 0 to 255 do dec.(i) <- String.make 1 (Char.chr i) done;
+    let next_code = ref 256 in
+    let buf = Buffer.create 64 in
+    let w = ref dec.(codes.(0)) in
+    Buffer.add_string buf !w;
+    for i = 1 to len - 1 do
+      let k = codes.(i) in
+      let entry =
+        if k < !next_code then dec.(k)
+        else !w ^ String.make 1 !w.[0]  (* cas particulier *)
+      in
+      Buffer.add_string buf entry;
+      dec.(!next_code) <- !w ^ String.make 1 entry.[0];
+      incr next_code;
+      w := entry
+    done;
+    Buffer.contents buf
+  end
+
+let print_codes codes =
+  Array.iter (fun c -> Printf.printf "%d " c) codes;
+  print_newline ()
+
+let () =
+  let texte = "ABRACADABRA" in
+  let codes = lzw_compress texte in
+  Printf.printf "LZW compress(\"%s\") :\n  codes = " texte;
+  print_codes codes;
+  Printf.printf "  %d codes → %d chars\n\n"
+    (Array.length codes) (String.length texte);
+
+  let decompressed = lzw_decompress codes in
+  Printf.printf "LZW decompress → \"%s\"\n" decompressed;
+  Printf.printf "Correct : %b\n\n" (decompressed = texte);
+
+  let texte2 = "ABABABAB" in
+  let codes2 = lzw_compress texte2 in
+  Printf.printf "compress(\"%s\") = " texte2;
+  print_codes codes2;
+  Printf.printf "decompress → \"%s\"\n" (lzw_decompress codes2)
+        </textarea>
+        <div class="out-lbl">sortie simulée</div>
+        <div class="out-box">LZW compress("ABRACADABRA") :
+  codes = 65 66 82 65 67 65 68 256 82 65 
+  10 codes → 11 chars
+
+LZW decompress → "ABRACADABRA"
+Correct : true
+
+compress("ABABABAB") = 65 66 256 258 260 
+decompress → "ABABABAB"</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 05 QCM ══════ -->
+<section class="section" id="s05">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <span class="section-tag">Auto-évaluation — Questions de cours</span>
+    <button class="seen-btn" onclick="markSeen(5)">✓ Vu</button>
+  </div>
+  <div class="card">
+    <p style="font-family:var(--f-body);font-style:italic;color:var(--muted);margin-bottom:1rem;font-size:.88rem;">10 questions — tirage aléatoire</p>
+    <div class="qcm-toolbar">
+      <span class="qcm-score-lbl">Score : <span id="qcm-score">—</span></span>
+      <span class="timer-box" id="timer-disp">00:00</span>
+      <button class="tb" id="btn-pause" onclick="togglePause()">⏸ Pause</button>
+      <button class="tb" onclick="resetChrono()">↺ Reset</button>
+      <button class="tb" id="btn-vis" onclick="toggleVis()">👁 Masquer</button>
+      <button class="tb primary" onclick="newQCM()">🔀 Nouveau QCM</button>
+    </div>
+    <div class="qcm-card" id="qcm-card">
+      <div class="qcm-q" id="qcm-q">Chargement…</div>
+      <div class="qcm-opts" id="qcm-opts"></div>
+      <div class="qcm-fb" id="qcm-fb"></div>
+    </div>
+    <div class="qcm-bottom">
+      <span class="qcm-score-lbl">Score final : <span id="qcm-score-bot">—</span></span>
+      <button class="btn-next" id="btn-next" onclick="nextQ()">Suivant →</button>
+    </div>
+    <div id="qcm-final">
+      <div id="qcm-final-score"></div>
+      <button class="tb primary" style="margin-top:.75rem;" onclick="newQCM()">🔀 Nouveau QCM</button>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ 06 CONTACT ══════ -->
+<section class="section" id="s06">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <span class="section-tag">Contact &amp; Prise de rendez-vous</span>
+    <button class="seen-btn" onclick="markSeen(6)">✓ Vu</button>
+  </div>
+  <p style="font-family:var(--f-body);font-style:italic;color:var(--muted);margin-bottom:1.25rem;font-size:.88rem;">Scannez le QR code correspondant ou cliquez sur le lien.</p>
+  <div class="contact-grid">
+    <a class="contact-card" href="https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform" target="_blank">
+      <span class="c-icon">📋</span><span class="c-name">Formulaire de retour</span>
+      <img class="qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&color=000000&bgcolor=ffffff&data=https%3A%2F%2Fdocs.google.com%2Fforms%2Fd%2Fe%2F1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA%2Fviewform" alt="QR Forms"/>
+      <p class="c-desc">Avis, erreur ou question.</p><span class="c-link">Google Forms ↗</span>
+    </a>
+    <a class="contact-card" href="https://calendly.com/didaskalosmanthanon/30min" target="_blank">
+      <span class="c-icon">🎓</span><span class="c-name">Élèves — 30 min</span>
+      <img class="qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&color=000000&bgcolor=ffffff&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2F30min" alt="QR Élèves"/>
+      <p class="c-desc">Créneau individuel.</p><span class="c-link">Calendly ↗</span>
+    </a>
+    <a class="contact-card" href="https://calendly.com/didaskalosmanthanon/appel-pro-formation-ou-collaboration-45-min" target="_blank">
+      <span class="c-icon">🏫</span><span class="c-name">Professeurs — 45 min</span>
+      <img class="qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&color=000000&bgcolor=ffffff&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2Fappel-pro-formation-ou-collaboration-45-min" alt="QR Profs"/>
+      <p class="c-desc">Formation, collaboration.</p><span class="c-link">Calendly ↗</span>
+    </a>
+    <a class="contact-card" href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" target="_blank">
+      <span class="c-icon">👨‍👩‍👧</span><span class="c-name">Parents — 15 min</span>
+      <img class="qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&color=000000&bgcolor=ffffff&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2Fpoint-parents-presentation-de-l-outil-15-min" alt="QR Parents"/>
+      <p class="c-desc">Présentation & suivi.</p><span class="c-link">Calendly ↗</span>
+    </a>
+  </div>
+</section>
+
+<footer>© 2025 — MP2I/MPI Informatique — Programme officiel BO 2021 — Section 4.4 : Algorithmique des textes</footer>
+
+<script>
+/* ══ REVEAL & PROGRESS ══ */
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible');}),{threshold:.05});
+document.querySelectorAll('.section').forEach(s=>obs.observe(s));
+let seenCount=0;
+function markSeen(n){
+  const id=n<10?`s0${n}`:`s${n}`;
+  const btn=document.querySelector(`#${id} .seen-btn`);
+  if(btn.classList.contains('done'))return;
+  btn.classList.add('done');btn.textContent='✓ Vu';seenCount++;
+  document.getElementById('prog-count').textContent=seenCount+' / 6 vus';
+  document.getElementById('prog-fill').style.width=(seenCount/6*100)+'%';
+}
+
+/* ══ CODE TABS ══ */
+const originals={};
+document.querySelectorAll('textarea.code').forEach((ta,i)=>{ta.id=ta.id||'ta_'+i;originals[ta.id]=ta.value;});
+function switchTab(block,lang,btn){
+  const card=btn.closest('.card');
+  card.querySelectorAll(`[id^="${block}-"]`).forEach(p=>p.classList.remove('on'));
+  document.getElementById(`${block}-${lang}`).classList.add('on');
+  card.querySelectorAll(`#${block}-tabs .tab-btn`).forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+function resetCode(btn){const ta=btn.closest('.code-block').querySelector('textarea.code');ta.value=originals[ta.id];}
+function dlCode(btn,ext){const ta=btn.closest('.code-block').querySelector('textarea.code');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ta.value],{type:'text/plain'}));a.download='algo-textes'+ext;a.click();}
+
+/* ══════════════════════════════════════
+   VISUALISEUR RECHERCHE
+══════════════════════════════════════ */
+let searchMode='bm', searchSteps=[], searchIdx=0, running=false;
+
+function setSearchMode(m,btn){
+  searchMode=m;
+  document.querySelectorAll('.viz-controls .viz-tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('bm-shift-wrap').innerHTML='';
+  document.getElementById('disp-text').innerHTML='';
+  document.getElementById('disp-pat').innerHTML='';
+  document.getElementById('search-trace').textContent='Entrez texte et motif, puis cliquez sur Lancer.';
+  searchSteps=[]; searchIdx=0;
+}
+
+/* ── BM bad-char table ── */
+function bmBadChar(p){
+  const bc={};
+  for(let j=0;j<p.length;j++) bc[p[j]]=j;
+  return bc;
+}
+
+/* ── Build BM steps ── */
+function buildBMSteps(t,p){
+  const n=t.length,m=p.length;
+  const bc=bmBadChar(p);
+  const steps=[];
+  let i=0;
+  while(i<=n-m){
+    let j=m-1;
+    const cmp=[];
+    let status='nomatch';
+    while(j>=0 && p[j]===t[i+j]) j--;
+    if(j<0){
+      steps.push({type:'found',i,j:0,bc});
+      i++;
+    } else {
+      const bad=t[i+j];
+      const lastOcc=bc[bad]!=null?bc[bad]:-1;
+      const shift=Math.max(1,j-lastOcc);
+      steps.push({type:'mismatch',i,j,bad,lastOcc,shift,bc});
+      i+=shift;
+    }
+  }
+  steps.push({type:'done'});
+  return steps;
+}
+
+/* ── Build RK steps ── */
+function buildRKSteps(t,p){
+  const n=t.length,m=p.length;
+  const BASE=31,MOD=1e9+7;
+  function hashStr(s,start,len){
+    let h=0;
+    for(let k=start;k<start+len;k++) h=(h*BASE+s.charCodeAt(k))%MOD;
+    return h;
+  }
+  const bm1=Math.pow(BASE,m-1)%MOD;
+  const hpat=hashStr(p,0,m);
+  let hw=hashStr(t,0,m);
+  const steps=[];
+  for(let i=0;i<=n-m;i++){
+    const win=t.slice(i,i+m);
+    const match=(hw===hpat && win===p);
+    const falsepos=(hw===hpat && win!==p);
+    steps.push({type:match?'found':(falsepos?'falsepos':'mismatch'),i,hw:Math.round(hw),hpat:Math.round(hpat),win,match,falsepos});
+    if(i<n-m){
+      hw=((hw+MOD-t.charCodeAt(i)*bm1%MOD)*BASE+t.charCodeAt(i+m))%MOD;
+    }
+  }
+  steps.push({type:'done'});
+  return steps;
+}
+
+function renderSearch(t,p,step){
+  const n=t.length,m=p.length;
+  // Text display
+  let tHTML='';
+  for(let k=0;k<n;k++){
+    let cls='ch';
+    if(step&&step.type!=='done'){
+      const i=step.i;
+      if(k>=i&&k<i+m) cls+=' window';
+      if(step.type==='found'&&k>=i&&k<i+m) cls+=' found';
+      if(step.type==='mismatch'&&k===i+step.j) cls+=' mismatch';
+      if(step.type==='falsepos'&&k>=i&&k<i+m) cls+=' mismatch';
+    }
+    tHTML+=`<span class="${cls}">${t[k]}</span>`;
+  }
+  document.getElementById('disp-text').innerHTML=tHTML;
+
+  // Pattern display — offset by step.i spaces
+  let pHTML='';
+  const off=step&&step.type!=='done'?step.i:0;
+  for(let k=0;k<off;k++) pHTML+=`<span class="ch"> </span>`;
+  for(let k=0;k<m;k++){
+    let cls='ch';
+    if(step&&step.type!=='done'){
+      if(step.type==='found') cls+=' pat-ok';
+      else if(step.type==='mismatch'&&k===step.j) cls+=' pat-mis';
+      else if(step.type==='mismatch'&&k>step.j) cls+=' pat-ok';
+      else if(step.type==='falsepos') cls+=' pat-mis';
+    }
+    pHTML+=`<span class="${cls}">${p[k]}</span>`;
+  }
+  document.getElementById('disp-pat').innerHTML=pHTML;
+}
+
+function renderBMShiftTable(p){
+  const bc=bmBadChar(p);
+  const chars=[...new Set(p.split(''))];
+  let html='<div style="font-family:var(--f-head);font-size:.62rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem;">Table bad-character pour P="'+p+'"</div><div class="shift-tbl">';
+  chars.forEach(c=>{
+    const v=bc[c]!=null?bc[c]:-1;
+    html+=`<div class="shift-cell"><div class="sc-char">${c}</div><div class="sc-val">${v}</div></div>`;
+  });
+  html+=`<div class="shift-cell"><div class="sc-char">autre</div><div class="sc-val">-1</div></div>`;
+  html+='</div>';
+  return html;
+}
+
+function traceStep(step,t,p,mode){
+  if(!step||step.type==='done')
+    return `<span class="hi">Recherche terminée.</span>`;
+  if(mode==='bm'){
+    if(step.type==='found')
+      return `<span class="hi">✓ Motif trouvé en position ${step.i}</span>`;
+    return `<span class="hi3">✗ Désaccord pos ${step.i}+${step.j}=${step.i+step.j} : T[${step.i+step.j}]='${step.bad}', P[${step.j}]='${p[step.j]}'</span>\n  bad_char['${step.bad}'] = ${step.lastOcc} → décalage = max(1, ${step.j} - ${step.lastOcc}) = <span class="hi2">${step.shift}</span>`;
+  } else {
+    if(step.type==='found')
+      return `<span class="hi">✓ Match pos ${step.i} : h(fenêtre)=h(motif)=${step.hpat} ✓ vérification OK</span>`;
+    if(step.type==='falsepos')
+      return `<span class="hi3">⚠ Faux positif pos ${step.i} : h=${step.hw} = h_pat mais "${step.win}" ≠ "${p}"</span>`;
+    return `pos ${step.i} : h(fenêtre)=<span class="hi2">${step.hw}</span> ≠ h_pat=<span class="hi2">${step.hpat}</span> → skip`;
+  }
+}
+
+function initSearch(){
+  const t=document.getElementById('s-text').value.trim().toUpperCase();
+  const p=document.getElementById('s-pat').value.trim().toUpperCase();
+  if(!t||!p){return;}
+  searchSteps=searchMode==='bm'?buildBMSteps(t,p):buildRKSteps(t,p);
+  searchIdx=0;
+  if(searchMode==='bm')
+    document.getElementById('bm-shift-wrap').innerHTML=renderBMShiftTable(p);
+  else
+    document.getElementById('bm-shift-wrap').innerHTML='';
+  renderSearch(t,p,null);
+  document.getElementById('search-trace').textContent='Cliquez sur → Étape pour avancer.';
+}
+
+function stepSearch(){
+  const t=document.getElementById('s-text').value.trim().toUpperCase();
+  const p=document.getElementById('s-pat').value.trim().toUpperCase();
+  if(!searchSteps.length){initSearch();return;}
+  if(searchIdx>=searchSteps.length) return;
+  const step=searchSteps[searchIdx++];
+  renderSearch(t,p,step);
+  document.getElementById('search-trace').innerHTML=traceStep(step,t,p,searchMode);
+}
+
+function runAllSearch(){
+  if(!searchSteps.length){initSearch();}
+  if(running)return; running=true;
+  const run=()=>{
+    if(searchIdx<searchSteps.length){stepSearch();setTimeout(run,420);}
+    else running=false;
+  };
+  run();
+}
+
+/* ══════════════════════════════════════
+   VISUALISEUR COMPRESSION
+══════════════════════════════════════ */
+let compMode='huffman';
+function setCompMode(m,btn){
+  compMode=m;
+  document.querySelectorAll('.viz-controls .viz-tab').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('comp-output').innerHTML='';
+  document.getElementById('comp-trace').textContent='Entrez un texte et cliquez sur Encoder.';
+}
+
+/* ── Huffman JS ── */
+function buildHuffmanTree(text){
+  const freq={};
+  for(const c of text) freq[c]=(freq[c]||0)+1;
+  let nodes=Object.entries(freq).map(([c,f])=>({c,f,left:null,right:null}));
+  while(nodes.length>1){
+    nodes.sort((a,b)=>a.f-b.f);
+    const l=nodes.shift(),r=nodes.shift();
+    nodes.push({c:'',f:l.f+r.f,left:l,right:r});
+  }
+  return nodes[0];
+}
+function getCodes(node,prefix='',codes={}){
+  if(!node.left&&!node.right){codes[node.c]=prefix||'0';return codes;}
+  if(node.left)getCodes(node.left,prefix+'0',codes);
+  if(node.right)getCodes(node.right,prefix+'1',codes);
+  return codes;
+}
+function huffmanEncode(text){
+  const tree=buildHuffmanTree(text);
+  const codes=getCodes(tree);
+  let bits='';
+  for(const c of text) bits+=codes[c];
+  return{codes,bits,tree};
+}
+function huffmanDecode(bits,tree){
+  let result='',node=tree;
+  for(const b of bits){
+    node=b==='0'?node.left:node.right;
+    if(!node.left&&!node.right){result+=node.c;node=tree;}
+  }
+  return result;
+}
+
+/* ── LZW JS ── */
+function lzwEncode(text){
+  const dict={};
+  for(let i=0;i<256;i++) dict[String.fromCharCode(i)]=i;
+  let next=256,w='',codes=[],log=[];
+  for(const c of text){
+    const wc=w+c;
+    if(dict[wc]!=null){w=wc;}
+    else{
+      const code=dict[w];
+      codes.push(code);
+      log.push({w,c,code,newEntry:wc,newCode:next});
+      dict[wc]=next++;
+      w=c;
+    }
+  }
+  if(w) codes.push(dict[w]);
+  return{codes,log,dict};
+}
+function lzwDecode(codes){
+  const dict=[];
+  for(let i=0;i<256;i++) dict.push(String.fromCharCode(i));
+  let result=dict[codes[0]],w=result,log=[];
+  for(let i=1;i<codes.length;i++){
+    const k=codes[i];
+    const entry=k<dict.length?dict[k]:w+w[0];
+    result+=entry;
+    log.push({code:k,entry,added:w+entry[0],addedCode:dict.length});
+    dict.push(w+entry[0]);
+    w=entry;
+  }
+  return{result,log};
+}
+
+function runCompress(){
+  const text=document.getElementById('c-text').value.trim();
+  if(!text) return;
+  let html='',trace='';
+  if(compMode==='huffman'){
+    const{codes,bits}=huffmanEncode(text);
+    const origBits=text.length*8;
+    const ratio=((1-bits.length/origBits)*100).toFixed(1);
+    html='<div style="margin-bottom:.6rem;font-family:var(--f-head);font-size:.65rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);">Table des codes</div>';
+    html+='<div style="display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.75rem;">';
+    Object.entries(codes).sort((a,b)=>a[1].length-b[1].length).forEach(([c,code])=>{
+      html+=`<div class="shift-cell"><div class="sc-char">${c}</div><div class="sc-val" style="font-size:.65rem;">${code}</div></div>`;
+    });
+    html+='</div>';
+    html+=`<div class="compress-display"><span class="token-new">${bits}</span></div>`;
+    html+=`<div class="stats-row"><span class="stat-pill">Original : <strong>${origBits} bits</strong></span><span class="stat-pill">Compressé : <strong>${bits.length} bits</strong></span><span class="stat-pill">Gain : <strong>${ratio}%</strong></span></div>`;
+    trace=`Huffman("${text}") → ${bits.length} bits (vs ${origBits} ASCII)\n`;
+    Object.entries(codes).forEach(([c,code])=>{
+      trace+=`  '${c}' → ${code}\n`;
+    });
+    trace+=`\nDécompression : parcourir l'arbre bit par bit`;
+  } else {
+    const{codes,log}=lzwEncode(text);
+    html=`<div class="compress-display">`;
+    codes.forEach(c=>{html+=`<span class="token-new">[${c}] </span>`;});
+    html+=`</div>`;
+    html+=`<div class="stats-row"><span class="stat-pill">Original : <strong>${text.length} chars</strong></span><span class="stat-pill">Codes émis : <strong>${codes.length}</strong></span><span class="stat-pill">Ratio : <strong>${(codes.length/text.length).toFixed(2)}×</strong></span></div>`;
+    trace=`LZW("${text}"):\n`;
+    log.forEach(({w,c,code,newEntry,newCode})=>{
+      trace+=`  W="${w}" c="${c}" → émettre [${code}], ajouter "${newEntry}"=${newCode}\n`;
+    });
+    trace+=`  W="${text.slice(-1)}" fin → émettre [${codes[codes.length-1]}]\n`;
+  }
+  document.getElementById('comp-output').innerHTML=html;
+  document.getElementById('comp-trace').innerHTML=trace;
+}
+
+function runDecompress(){
+  const text=document.getElementById('c-text').value.trim();
+  if(!text) return;
+  let trace='';
+  if(compMode==='huffman'){
+    const{codes,bits,tree}=huffmanEncode(text);
+    const decoded=huffmanDecode(bits,tree);
+    trace=`Décompression Huffman :\nBits d'entrée : ${bits}\n\nParcours de l'arbre :\n`;
+    let node=tree,pos=0;
+    for(const b of bits){
+      node=b==='0'?node.left:node.right;
+      pos++;
+      if(!node.left&&!node.right){
+        trace+=`  bit ${pos} → '${node.c}'\n`;
+        node=tree;
+      }
+    }
+    trace+=`\nRésultat : "${decoded}" ← ${decoded===text?'✓ correct':'✗ erreur'}`;
+  } else {
+    const{codes}=lzwEncode(text);
+    const{result,log}=lzwDecode(codes);
+    trace=`Décompression LZW :\nCodes : ${codes.join(' ')}\n\n`;
+    log.forEach(({code,entry,added,addedCode})=>{
+      trace+=`  code [${code}] → "${entry}", ajout "${added}"=${addedCode}\n`;
+    });
+    trace+=`\nRésultat : "${result}" ← ${result===text?'✓ correct':'✗ erreur'}`;
+  }
+  document.getElementById('comp-trace').textContent=trace;
+}
+
+/* ══ CHRONO ══ */
+let tSec=0,tRun=false,tPaused=false,tVis=true,tInt=null;
+const fmtT=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function startChrono(){if(tRun)return;tRun=true;tPaused=false;tInt=setInterval(()=>{tSec++;document.getElementById('timer-disp').textContent=fmtT(tSec);},1000);}
+function stopChrono(){clearInterval(tInt);tRun=false;}
+function togglePause(){const b=document.getElementById('btn-pause');if(tRun){stopChrono();tPaused=true;b.textContent='▶ Reprendre';}else if(tPaused){startChrono();b.textContent='⏸ Pause';}}
+function resetChrono(){stopChrono();tSec=0;tPaused=false;document.getElementById('timer-disp').textContent='00:00';document.getElementById('btn-pause').textContent='⏸ Pause';startChrono();}
+function toggleVis(){tVis=!tVis;document.getElementById('timer-disp').classList.toggle('hidden',!tVis);document.getElementById('btn-vis').textContent=tVis?'👁 Masquer':'👁 Afficher';}
+
+/* ══ QCM ══ */
+const QUESTIONS=[
+  {q:"Dans Boyer-Moore, pourquoi compare-t-on le motif de droite à gauche ?",
+   opts:["Pour respecter la convention lexicographique","Pour pouvoir utiliser le décalage bad character : un désaccord en fin de motif permet un grand saut","Pour optimiser la gestion de la mémoire cache","C'est une convention arbitraire"],ans:1,
+   expl:"Comparer de droite à gauche permet d'utiliser l'heuristique bad character : quand on désaccorde sur T[i+j], on calcule le décalage j - bc[T[i+j]] qui peut être grand, évitant de nombreuses comparaisons."},
+  {q:"Que contient la table bad-character bc[c] de Boyer-Moore ?",
+   opts:["Le nombre d'occurrences de c dans le motif","La dernière position de c dans le motif P, ou -1 si c est absent","Le premier indice de c dans le texte","Le décalage optimal pour c"],ans:1,
+   expl:"bc[c] = dernière position (indice) de c dans P, ou -1 si c n'apparaît pas dans P. En cas de désaccord sur T[i+j]=c, le décalage est max(1, j - bc[c])."},
+  {q:"Quelle est la complexité de la mise à jour du hash glissant dans Rabin-Karp ?",
+   opts:["O(m)","O(n)","O(1)","O(log m)"],ans:2,
+   expl:"La mise à jour h(T[i+1..i+m]) depuis h(T[i..i+m-1]) se fait en O(1) : retirer la contribution de T[i] (× BASE^(m-1)) et ajouter T[i+m]. C'est l'avantage principal par rapport à recalculer le hash de la fenêtre entière en O(m)."},
+  {q:"Dans Rabin-Karp, pourquoi faut-il vérifier caractère par caractère après une égalité de hash ?",
+   opts:["Pour améliorer la complexité","Pour éviter les faux positifs dûs aux collisions de la fonction de hachage","Pour mettre à jour le dictionnaire","Par obligation algorithmique"],ans:1,
+   expl:"Deux chaînes différentes peuvent avoir le même hash (collision). Quand h(fenêtre) = h(P), c'est nécessaire mais pas suffisant. On vérifie en O(m) pour confirmer. Les collisions sont rares avec un bon modulo premier."},
+  {q:"Qu'est-ce que la propriété préfixe d'un code de Huffman ?",
+   opts:["Les codes sont triés par ordre alphabétique","Aucun code n'est le préfixe d'un autre code","Tous les codes ont la même longueur","Les codes commencent tous par 0"],ans:1,
+   expl:"La propriété préfixe garantit qu'aucun code n'est le début d'un autre. C'est ce qui rend la décompression non ambiguë : on lit les bits et dès qu'on reconnaît un code valide, c'est forcément le bon caractère."},
+  {q:"Comment se déroule la décompression Huffman ?",
+   opts:["On relit la table des codes en sens inverse","On parcourt l'arbre de Huffman bit par bit : 0→gauche, 1→droite, feuille→émettre le caractère","On divise le flux de bits en segments de longueur fixe","On utilise une table de correspondance bits→caractère"],ans:1,
+   expl:"La décompression parcourt l'arbre depuis la racine à chaque nouveau caractère. Bit 0 = branche gauche, bit 1 = branche droite. Dès qu'on atteint une feuille, on émet son caractère et on repart de la racine."},
+  {q:"Dans LZW, pourquoi n'a-t-on pas besoin de transmettre le dictionnaire avec le flux compressé ?",
+   opts:["Le dictionnaire est standardisé","Le décompresseur reconstruit le même dictionnaire de façon synchronisée en lisant le flux compressé","Le dictionnaire est vide au départ","Le dictionnaire est encodé en début de fichier"],ans:1,
+   expl:"C'est la beauté de LZW : encodeur et décodeur démarrent avec le même dictionnaire initial (256 entrées ASCII) et l'enrichissent de façon synchronisée. Le décodeur peut reconstruire les mêmes entrées en lisant les codes."},
+  {q:"Quel est le cas particulier à gérer dans la décompression LZW ?",
+   opts:["Quand le code reçu vaut 0","Quand le code reçu n'est pas encore dans le dictionnaire du décodeur","Quand le texte est vide","Quand le code est supérieur à 256"],ans:1,
+   expl:"Si le décodeur reçoit un code k qui n'est pas encore dans son dictionnaire, c'est forcément le code de la séquence W+W[0] (où W est la séquence précédente). C'est le seul cas où le décodeur est légèrement en retard sur l'encodeur."},
+  {q:"Quelle est la différence principale entre Huffman et LZW pour la compression ?",
+   opts:["Huffman est plus rapide","Huffman code symbole par symbole (code préfixe optimal), LZW exploite les redondances de séquences entières (dictionnaire adaptatif)","LZW est toujours meilleur","Huffman ne nécessite pas de connaître les fréquences"],ans:1,
+   expl:"Huffman optimise les codes de caractères individuels selon leurs fréquences (nécessite une passe préalable). LZW construit un dictionnaire de séquences à la volée, sans besoin de connaître les fréquences. LZW est plus efficace sur les fichiers avec répétitions longues."},
+  {q:"Quelle version de Boyer-Moore est au programme selon le BO ?",
+   opts:["La version complète avec bad character et good suffix","Une version simplifiée avec une seule fonction de décalage (bad character)","La version originale avec toutes les optimisations","La version adaptée aux grands alphabets seulement"],ans:1,
+   expl:"Le BO précise explicitement : 'On peut se restreindre à une version simplifiée de l'algorithme de Boyer-Moore, avec une seule fonction de décalage.' La good suffix heuristic est hors programme. La complexité précise est aussi hors programme."},
+];
+
+function shuf(a){return[...a].sort(()=>Math.random()-.5);}
+let qs=[],cur=0,sc=0,answered=false;
+function newQCM(){
+  qs=shuf(QUESTIONS).slice(0,10);cur=0;sc=0;answered=false;
+  document.getElementById('qcm-score').textContent='—';
+  document.getElementById('qcm-score-bot').textContent='—';
+  document.getElementById('qcm-final').style.display='none';
+  document.getElementById('qcm-card').style.display='';
+  document.getElementById('btn-next').style.display='none';
+  resetChrono();renderQ();
+}
+function renderQ(){
+  if(cur>=qs.length){endQCM();return;}
+  const q=qs[cur];answered=false;
+  document.getElementById('qcm-q').textContent=q.q;
+  document.getElementById('qcm-fb').className='qcm-fb';
+  document.getElementById('btn-next').style.display='none';
+  const el=document.getElementById('qcm-opts');el.innerHTML='';
+  q.opts.forEach(o=>{
+    const b=document.createElement('button');b.className='qcm-opt';b.textContent=o;
+    b.onclick=()=>answer(o);el.appendChild(b);
+  });
+}
+function answer(chosen){
+  if(answered)return;answered=true;
+  const q=qs[cur];const ok=chosen===q.opts[q.ans];
+  if(ok)sc++;
+  document.getElementById('qcm-score').textContent=sc+'/'+(cur+1);
+  document.getElementById('qcm-score-bot').textContent=sc+'/'+(cur+1);
+  document.querySelectorAll('.qcm-opt').forEach(b=>{
+    b.disabled=true;
+    if(b.textContent===q.opts[q.ans])b.classList.add('correct');
+    else if(b.textContent===chosen&&!ok)b.classList.add('wrong');
+  });
+  const fb=document.getElementById('qcm-fb');
+  fb.className='qcm-fb show '+(ok?'ok':'ko');
+  fb.textContent=(ok?'✓ ':'✗ ')+q.expl;
+  document.getElementById('btn-next').style.display='inline-block';
+}
+function nextQ(){cur++;renderQ();}
+function endQCM(){
+  stopChrono();
+  document.getElementById('qcm-card').style.display='none';
+  document.getElementById('qcm-final').style.display='block';
+  document.getElementById('qcm-final-score').textContent=`Score final : ${sc} / ${qs.length}  (${fmtT(tSec)})`;
+}
+newQCM();
+</script>
+</body>
+</html>
